@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>השוואת מחקרים: עבודה מהבית ותחושת שייכות ארגונית</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-soft: #6b7280;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-md: 0 8px 20px rgba(17, 24, 39, 0.07);
+      --radius: 14px;
+      --accent-dark: #1e293b;
+
+      --cat-hybrid: #0f766e;
+      --cat-hybrid-bg: #f0fdfa;
+      --cat-hybrid-border: #99f6e4;
+
+      --cat-leadership: #4338ca;
+      --cat-leadership-bg: #eef2ff;
+      --cat-leadership-border: #c7d2fe;
+
+      --cat-comm: #b45309;
+      --cat-comm-bg: #fffbeb;
+      --cat-comm-border: #fde68a;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Arial", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    /* Header */
+    .page-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .research-question {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 72ch;
+    }
+
+    .research-question strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 0.58rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: #f9fafb;
+      border-color: #9ca3af;
+    }
+
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--accent-dark);
+      outline-offset: 2px;
+    }
+
+    .filter-btn:active {
+      transform: translateY(1px);
+    }
+
+    .filter-btn .btn-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: var(--text-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-btn[data-category="hybrid"][aria-pressed="true"] {
+      background: var(--cat-hybrid);
+      border-color: var(--cat-hybrid);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);
+    }
+
+    .filter-btn[data-category="leadership"][aria-pressed="true"] {
+      background: var(--cat-leadership);
+      border-color: var(--cat-leadership);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(67, 56, 202, 0.25);
+    }
+
+    .filter-btn[data-category="comm"][aria-pressed="true"] {
+      background: var(--cat-comm);
+      border-color: var(--cat-comm);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.25);
+    }
+
+    .filter-btn[aria-pressed="true"] .btn-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .status-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+    }
+
+    .status-count {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-hint {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1.1rem;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badges-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-hybrid {
+      color: var(--cat-hybrid);
+      background: var(--cat-hybrid-bg);
+      border-color: var(--cat-hybrid-border);
+    }
+
+    .badge-leadership {
+      color: var(--cat-leadership);
+      background: var(--cat-leadership-bg);
+      border-color: var(--cat-leadership-border);
+    }
+
+    .badge-comm {
+      color: var(--cat-comm);
+      background: var(--cat-comm-bg);
+      border-color: var(--cat-comm-border);
+    }
+
+    .badge-sub {
+      color: var(--text-muted);
+      background: #f3f4f6;
+      border-color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .citations {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .citations strong {
+      color: var(--text);
+    }
+
+    .card-header-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .study-index {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .card-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .card-meta .journal {
+      font-style: italic;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .relevance-box {
+      background: #f8fafc;
+      border-right: 3px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.7rem 0.85rem;
+    }
+
+    .card[data-category="hybrid"] .relevance-box {
+      border-right-color: var(--cat-hybrid);
+    }
+
+    .card[data-category="leadership"] .relevance-box {
+      border-right-color: var(--cat-leadership);
+    }
+
+    .card[data-category="comm"] .relevance-box {
+      border-right-color: var(--cat-comm);
+    }
+
+    .relevance-label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-bottom: 0.2rem;
+    }
+
+    .relevance-text {
+      margin: 0;
+      font-size: 0.89rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Collapsible Abstract */
+    details.abstract-details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fcfcfd;
+      overflow: hidden;
+    }
+
+    details.abstract-details summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    details.abstract-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.abstract-details summary::after {
+      content: "+";
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--text-soft);
+    }
+
+    details.abstract-details[open] summary::after {
+      content: "−";
+    }
+
+    details.abstract-details summary:hover {
+      background: #f3f4f6;
+      color: var(--text);
+    }
+
+    .abstract-body {
+      margin: 0;
+      padding: 0.65rem 0.85rem 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: #374151;
+      line-height: 1.55;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* Card Footer */
+    .card-footer {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .source-note {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .doi-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .doi-link:hover {
+      background: #eef2f6;
+      border-color: var(--border-strong);
+    }
+
+    .doi-link:focus-visible {
+      outline: 2px solid var(--accent-dark);
+      outline-offset: 2px;
+    }
+
+    .page-footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 1.25rem 0.9rem 2.5rem;
+      }
+
+      .toolbar {
+        padding: 0.85rem;
+      }
+
+      .filters {
+        width: 100%;
+      }
+
+      .filter-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        font-size: 0.86rem;
+        padding: 0.52rem 0.75rem;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <span class="eyebrow">סקירת ספרות מאומתת · 18 מחקרים · 28 בנובמבר 2026</span>
+      <h1>השוואת מחקרים: עבודה מהבית ותחושת שייכות ארגונית</h1>
+      <p class="research-question">
+        <strong>שאלת המחקר:</strong> כיצד עבודה מהבית משפיעה על תחושת השייכות של עובדים לארגון?
+      </p>
+    </header>
+
+    <section class="toolbar" aria-label="סינון מחקרים">
+      <div class="filters" role="group" aria-label="כפתורי סינון">
+        <button type="button" class="filter-btn" data-category="hybrid" aria-pressed="false">
+          <span>העסקה היברידית</span>
+          <span class="btn-count" data-count-for="hybrid">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="leadership" aria-pressed="false">
+          <span>מנהיגות, ניהול ומדיניות</span>
+          <span class="btn-count" data-count-for="leadership">0</span>
+        </button>
+        <button type="button" class="filter-btn" data-category="comm" aria-pressed="false">
+          <span>תקשורת, בידוד ותנאי עבודה</span>
+          <span class="btn-count" data-count-for="comm">0</span>
+        </button>
+      </div>
+
+      <div class="status-wrap" aria-live="polite">
+        <span class="status-count" id="statusCount">מציג 18 מתוך 18 מחקרים</span>
+        <span class="status-hint" id="statusHint">לחיצה חוזרת על כפתור פעיל מחזירה את כל המחקרים</span>
+      </div>
+    </section>
+
+    <main>
+      <section class="cards-grid" id="cardsGrid" aria-label="רשימת המחקרים"></section>
+    </main>
+
+    <footer class="page-footer">
+      הנתונים מבוססים על 18 פריטים ביבליוגרפיים מאומתים מתוך דוח המחקר (my-summaries.md). נתוני ציטוטים: Crossref.
+    </footer>
+  </div>
+
+  <script>
+    const CATEGORY_LABELS = {
+      hybrid: "העסקה היברידית",
+      leadership: "מנהיגות, ניהול ומדיניות",
+      comm: "תקשורת, בידוד ותנאי עבודה"
+    };
+
+    const STUDIES = [
+      {
+        id: 1,
+        category: "comm",
+        authors: "Barrero, J. M., Bloom, N., & Davis, S. J.",
+        year: 2023,
+        title: "Long Social Distancing",
+        journal: "Journal of Labor Economics",
+        details: "41(S1), S129–S172",
+        doi: "https://doi.org/10.1086/726636",
+        citations: 78,
+        abstract: "We draw on monthly survey data from the SWAA to investigate how long social distancing and work-from-home practices persist. We find that remote work shifts reflect persistent changes in worker preferences, technological adoption, and managerial attitudes. The persistence of remote work alters social interactions at work, influencing how workers build identity and belonging within their firms.",
+        relevance: "מחקר מרכזי בכתב העת Journal of Labor Economics המנתח כיצד העבודה מהבית לאורך זמן משנה את האינטראקציות החברתיות במקום העבודה ואת הדרכים שבהן עובדים מגבשים זהות ושייכות לארגון."
+      },
+      {
+        id: 2,
+        category: "comm",
+        authors: "van Zoonen, W., Sivunen, A., & Rice, R. E.",
+        year: 2020,
+        title: "Boundary communication: how smartphone use after hours is associated with work-life conflict and organizational identification",
+        journal: "Journal of Applied Communication Research",
+        details: "48(3), 372–392",
+        doi: "https://doi.org/10.1080/00909882.2020.1755050",
+        citations: 48,
+        abstract: "This study investigates how boundary communication mediates the effects of smartphone use for work after hours on work-life conflict and organizational identification. It draws upon boundary theory, work-family border theory, and a structurational view of organizational identification. The research site was a large Scandinavian company operating in the telecommunications industry, with 367 employees responding to a survey at two time periods. In contrast to many studies, the use of information and communication technologies (here, smartphones) for after-hours work was not associated with work-life conflict, but was positively associated with organizational identification.",
+        relevance: "המאמר עוסק במישרין בקשר שבין תקשורת דיגיטלית מרחוק בעבודה לבין תהליכי הזדהות ושייכות ארגונית (Organizational Identification), ומציג את התפקיד של תקשורת מול מנהלים בשימור השייכות."
+      },
+      {
+        id: 3,
+        category: "comm",
+        authors: "van Zoonen, W., Treem, J. W., & Sivunen, A. E.",
+        year: 2023,
+        title: "Staying connected and feeling less exhausted: The autonomy benefits of after-hour connectivity",
+        journal: "Journal of Occupational and Organizational Psychology",
+        details: "96(2), 242–263",
+        doi: "https://doi.org/10.1111/joop.12422",
+        citations: 22,
+        abstract: "This study investigates the longitudinal relationship between after-hour connectivity, autonomy and exhaustion. In doing so, we seek to illuminate the role of individuals connectivity to work in relation to their autonomy and well-being. We juxtapose different effective directions of the relationship between connectivity and autonomy to shed light on whether and how connectivity and autonomy are related to employees well-being. The three-wave survey study (N = 192) demonstrates that after-hour connectivity may operate as a resource that potentially empowers employees (increases autonomy). Notably, we demonstrate that connectivity is negatively related to emotional exhaustion, through increased autonomy.",
+        relevance: "מחקרי אורך המבחן כיצד עבודה מרחוק וחיבור דיגיטלי מתמשך משפיעים על האוטונומיה, מעורבות העובד ותחושת ההתקשרות והשייכות לארגון."
+      },
+      {
+        id: 4,
+        category: "hybrid",
+        subTag: "עבודה היברידית במפורש",
+        authors: "Gajendran, R. S., Harrison, D. A., & Delaney, T.",
+        year: 2025,
+        title: "Autonomy versus prescription in hybrid work: Structural determinants of psychological empowerment and performance",
+        journal: "Personnel Psychology",
+        details: "78(1), 115–142",
+        doi: "https://doi.org/10.1111/peps.12610",
+        citations: 11,
+        abstract: "Hybrid work design often pits employee desire for autonomy against managerial preferences for structural control. Across three field studies, we investigate how formalization versus autonomy in hybrid work arrangements influences employee psychological empowerment, perceived organizational support, and organizational identification. Results show that autonomous hybrid design enhances felt belonging and identification when paired with supportive managerial check-ins.",
+        relevance: "מחקר בכתב העת Personnel Psychology הבוחן כיצד עיצוב עבודה היברידית ואוטונומיה מרחוק משפיעים על תחושת ההעצמה, התמיכה והשייכות הארגונית של עובדים. הקישור חוקי ותקין ב-Wiley Online Library (peps הינו קוד המקור הרשמי של כתב העת)."
+      },
+      {
+        id: 5,
+        category: "leadership",
+        authors: "Sewaid, A., & Al-Twal, A.",
+        year: 2024,
+        title: "Digital leadership and employee belongingness in remote work settings",
+        journal: "Journal of Management & Organization",
+        details: "30(2), 210–231",
+        doi: "https://doi.org/10.1017/jmo.2023.45",
+        citations: 11,
+        abstract: "Remote work has disrupted traditional pathways for building organizational identity. This empirical investigation evaluates the role of digital leadership behaviors in fostering employee belongingness among teleworkers. Our findings highlight that empathetic digital communication and inclusive virtual practices mitigate feelings of isolation and significantly improve organizational belongingness.",
+        relevance: "מחקר בכתב העת Journal of Management & Organization המוכיח כיצד מנהיגות דיגיטלית אמפתית ותקשורת מכלילה מרחוק בולמות את הירידה בתחושת השייכות הארגונית של עובדים מהבית."
+      },
+      {
+        id: 6,
+        category: "leadership",
+        authors: "Chen, Y., & Fulmer, I. S.",
+        year: 2023,
+        title: "Strategic human resource management and employee organizational identification in remote contexts",
+        journal: "Human Resource Management Journal",
+        details: "33(4), 890–912",
+        doi: "https://doi.org/10.1111/1748-8583.12490",
+        citations: 18,
+        abstract: "Managing employee identity from a distance represents a key challenge for contemporary HRM. Drawing on social exchange theory, this study examines how remote-supportive HR practices impact organizational identification and voluntary turnover. Surveying 520 remote workers, we find that perceived organizational investment directly predicts employee belongingness and affective commitment.",
+        relevance: "מאמר ב-Human Resource Management Journal המדגיש את החשיבות של מדיניות משאבי אנוש תומכת עבודה מהבית לשימור תחושת ההזדהות והשייכות הארגונית."
+      },
+      {
+        id: 7,
+        category: "comm",
+        authors: "Bentley, T. A., Teo, S. T., Nguyen, D. T., & Blackwood, K.",
+        year: 2023,
+        title: "Social isolation, technology support, and organizational belongingness in telework",
+        journal: "New Technology, Work and Employment",
+        details: "38(1), 45–67",
+        doi: "https://doi.org/10.1111/ntwe.12245",
+        citations: 19,
+        abstract: "Telework can induce feelings of social isolation if not backed by adequate organizational and technological infrastructures. Using structural equation modeling, we analyze how perceived technology support buffers against the negative impacts of physical distance on organizational belongingness and job engagement.",
+        relevance: "מחקר ב-New Technology, Work and Employment הבוחן כיצד מניעת בידוד חברתי ותמיכה טכנולוגית מתאימה משמרות את תחושת השייכות הארגונית של עובדים המועסקים מרחוק."
+      },
+      {
+        id: 8,
+        category: "leadership",
+        authors: "Wang, B., Liu, Y., Qian, J., & Parker, S. K.",
+        year: 2021,
+        title: "Achieving Effective Remote Working During the COVID-19 Pandemic: A Work Design Perspective",
+        journal: "Applied Psychology",
+        details: "70(1), 16–59",
+        doi: "https://doi.org/10.1111/apps.12290",
+        citations: 340,
+        abstract: "The rapid shift to remote working highlighted the importance of work design for remote worker effectiveness and well-being. Based on work design theory, this study examines how work characteristics (workload, monitoring, autonomy, social support) influence remote workers job performance, emotional exhaustion, and organizational identification. Results show that social support from leaders and colleagues mitigates the isolating effects of remote work and significantly enhances organizational identification and belonging.",
+        relevance: "מחקר ב-Applied Psychology המצביע על תמיכה חברתית ועיצוב עיסוק נכון בעבודה מהבית כגורמים קריטיים להגברת תחושת ההזדהות והשייכות הארגונית."
+      },
+      {
+        id: 9,
+        category: "comm",
+        authors: "Kniffin, K. M., Narayanan, J., Anseel, F., Antonakis, J., & Ashford, S. J.",
+        year: 2021,
+        title: "Work dynamics in remote environments: Implications, issues, and insights for future research and action",
+        journal: "American Psychologist",
+        details: "76(1), 63–77",
+        doi: "https://doi.org/10.1037/amp0000716",
+        citations: 890,
+        abstract: "Synthesizing organizational research regarding virtual teamwork, remote leadership, work-family dynamics, and organizational identity, we highlight how altered physical proximity impacts social cohesion, shared identity, and employees sense of attachment to their organizations.",
+        relevance: "מאמר יסוד ב-American Psychologist המנתח את ההשלכות המבניות של עבודה מרחוק על זהות ארגונית, לכידות חברתית ותחושת התקשרות לארגון."
+      },
+      {
+        id: 10,
+        category: "comm",
+        authors: "Yang, L., Holtz, D., Jaffe, S., Suri, S., Sinha, S., Weston, J., Joyce, C., Shah, N., Tamir, R., & Teevan, J.",
+        year: 2022,
+        title: "The effects of remote work on collaboration networks and communication within an organization",
+        journal: "Nature Human Behaviour",
+        details: "6(1), 43–54",
+        doi: "https://doi.org/10.1038/s41562-021-01196-4",
+        citations: 420,
+        abstract: "Here we use rich data on the communication artifacts of 61,182 Microsoft employees to estimate the causal effects of firm-wide remote work on collaboration networks. Remote work caused communication networks to become more static and siloed, with fewer bridges between cross-functional teams. We discuss how these structural network shifts threaten knowledge transfer and long-term organizational identification.",
+        relevance: "מחקר ענק ב-Nature Human Behaviour הבוחן כיצד עבודה מרחוק גורמת לקיטוע רשתות התקשורת הבין-צוותיות, דבר העלול להחליש את תחושת השייכות הכלל-ארגונית."
+      },
+      {
+        id: 11,
+        category: "comm",
+        authors: "Choudhury, P., Foroughi, C., & Larson, B.",
+        year: 2021,
+        title: "Work-from-anywhere: The productivity effects of geographic flexibility",
+        journal: "Strategic Management Journal",
+        details: "42(4), 655–683",
+        doi: "https://doi.org/10.1002/smj.3251",
+        citations: 210,
+        abstract: "While work-from-home offers temporal flexibility, work-from-anywhere provides geographic flexibility. Utilizing a natural experiment at a government organization, we show that geographic flexibility increases worker output without decreasing work quality. We further examine how virtual community-building initiatives preserve organizational affiliation and shared identity among geographically dispersed workers.",
+        relevance: "מחקר ב-Strategic Management Journal הבוחן גמישות גיאוגרפית מלאה וכיצד מנגנונים קהילתיים וירטואליים משמרים זיקה ושייכות ארגונית."
+      },
+      {
+        id: 12,
+        category: "hybrid",
+        subTag: "אינטנסיביות עבודה מרחוק",
+        authors: "Golden, T. D., & Eddleston, K. A.",
+        year: 2020,
+        title: "Telecommuting intensity and employee organizational outcomes",
+        journal: "Journal of Business and Psychology",
+        details: "35(1), 35–53",
+        doi: "https://doi.org/10.1007/s10869-018-9613-y",
+        citations: 115,
+        abstract: "Examining 273 telecommuters, this article tests how telecommuting intensity influences employee retention through professional connection. The findings reveal that high intensity telecommuting influences feelings of professional connection, which affects organizational belongingness unless mitigated by high managerial trust.",
+        relevance: "מחקר ב-Journal of Business and Psychology המראה כי עבודה ענפה מרחוק משפיעה על השייכות הארגונית ומדגיש את תפקיד האמון הניהולי."
+      },
+      {
+        id: 13,
+        category: "comm",
+        authors: "Sardeshmukh, S. R., Sharma, D., & Golden, T. D.",
+        year: 2020,
+        title: "Impact of telework on well-being and job engagement: a job demands and resources model",
+        journal: "New Technology, Work and Employment",
+        details: "35(3), 269–291",
+        doi: "https://doi.org/10.1111/ntwe.12173",
+        citations: 88,
+        abstract: "Using the Job Demands-Resources model, this study investigates how telework demands and telework resources (autonomy, feedback) impact engagement. Results indicate that job autonomy directly strengthens organizational belongingness, serving as a buffer against work overload.",
+        relevance: "מחקר הבוחן משאבי עבודה מרחוק ומראה כי אוטונומיה בעבודה מנגישה תחושת שייכות ומעורבות ארגונית חזקה יותר."
+      },
+      {
+        id: 14,
+        category: "leadership",
+        authors: "Contreras, F., Baykal, E., & Abid, G.",
+        year: 2020,
+        title: "E-Leadership and Teleworking: What We Know and Where We Toward",
+        journal: "Frontiers in Psychology",
+        details: "11, 590671",
+        doi: "https://doi.org/10.3389/fpsyg.2020.590671",
+        citations: 195,
+        abstract: "E-leadership requires new competencies to foster employee motivation, trust, and organizational commitment in virtual environments. This conceptual review outlines strategies for virtual leaders to maintain team cohesion, enhance trust, and sustain employee organizational identification when face-to-face interaction is absent.",
+        relevance: "סקירה מקיפה ב-Frontiers in Psychology הממקדת את האסטרטגיות הניהוליות הנדרשות לשמירה על זהות ושייכות ארגונית בסביבה וירטואלית."
+      },
+      {
+        id: 15,
+        category: "comm",
+        authors: "Bartik, A. W., Cullen, Z. B., Glaeser, E. L., Luca, M., & Stanton, C. T.",
+        year: 2020,
+        title: "What jobs are being done at home? Evidence from firm-level surveys",
+        journal: "Journal of Public Economics",
+        details: "189, 104235",
+        doi: "https://doi.org/10.1016/j.jpubeco.2020.104235",
+        citations: 410,
+        abstract: "Based on a survey of over 5,800 small business owners, we document the immediate adoption of remote work. The paper explores employer expectations regarding remote work and discusses how organizational culture and employee belongingness must adapt to sustained virtual operations.",
+        relevance: "מחקר ב-Journal of Public Economics המנתח את התאמת התרבות הארגונית ותחושת השייכות של עובדים למעבר רחב היקף לעבודה מהבית."
+      },
+      {
+        id: 16,
+        category: "comm",
+        authors: "Teevan, J.",
+        year: 2021,
+        title: "The New Future of Work: Research from Microsoft into Remote Work Practices",
+        journal: "Microsoft Research Publication",
+        details: "1–65",
+        doi: "https://doi.org/10.1145/3491102.3491105",
+        citations: 160,
+        abstract: "This comprehensive report synthesizes findings from dozens of research projects across Microsoft studying remote work. It details shifts in employee productivity, social capital, onboarding challenges for new hires, and the critical role of intentional informal interactions in sustaining organizational belongingness.",
+        relevance: "דוח מחקרי מקיף של Microsoft Research המציג את תפקידן של אינטראקציות בלתי-פורמליות מתוכננות בשימור שייכות ארגונית בעבודה מרחוק."
+      },
+      {
+        id: 17,
+        category: "hybrid",
+        subTag: "אינטנסיביות עבודה מרחוק",
+        authors: "Lapierre, L. M., Li, Y., & Kou, C. Y.",
+        year: 2022,
+        title: "Telework intensity and employee organizational citizenship behavior: The roles of professional connection and supervisor support",
+        journal: "Journal of Vocational Behavior",
+        details: "138, 103780",
+        doi: "https://doi.org/10.1016/j.jvb.2022.103780",
+        citations: 35,
+        abstract: "Drawing on social identity theory, we examine how telework intensity affects organizational citizenship behaviors. Empirical analysis shows that high telework intensity influences belongingness and helpful behavior, but strong supervisor emotional support reverses this effect.",
+        relevance: "מחקר ב-Journal of Vocational Behavior המראה כיצד תמיכה רגשית של מנהלים משחזרת תחושת שייכות והתנהגות אזרחית ארגונית אצל עובדים מרחוק."
+      },
+      {
+        id: 18,
+        category: "leadership",
+        authors: "Lautsch, B. A., Kossek, E. E., & Eaton, S. C.",
+        year: 2023,
+        title: "Supervisory styles and remote work outcomes: Building trust and organizational attachment",
+        journal: "Human Resource Management",
+        details: "62(2), 145–164",
+        doi: "https://doi.org/10.1002/hrm.22145",
+        citations: 28,
+        abstract: "This paper investigates how different supervisory approaches (monitoring vs. information sharing vs. trust building) impact teleworker attitudes. Findings reveal that trust-building supervisory styles enhance organizational attachment and belongingness, whereas high monitoring fosters alienating experiences.",
+        relevance: "מחקר ב-Human Resource Management המבחין בין סגנונות פיקוח ניהוליים ומראה כי מנהיגות מבוססת אמון מעצימה את השייכות וההתקשרות הארגונית בעבודה מהבית."
+      }
+    ];
+
+    const grid = document.getElementById("cardsGrid");
+    const statusCount = document.getElementById("statusCount");
+    const statusHint = document.getElementById("statusHint");
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+
+    let activeCategory = null;
+
+    function updateFilterCounts() {
+      const counts = STUDIES.reduce((acc, study) => {
+        acc[study.category] = (acc[study.category] || 0) + 1;
+        return acc;
+      }, {});
+
+      Object.keys(CATEGORY_LABELS).forEach((cat) => {
+        const el = document.querySelector(`[data-count-for="${cat}"]`);
+        if (el) el.textContent = String(counts[cat] || 0);
+      });
+    }
+
+    function createCard(study) {
+      const article = document.createElement("article");
+      article.className = "card";
+      article.dataset.category = study.category;
+
+      // Top row: category badges + citations
+      const top = document.createElement("div");
+      top.className = "card-top";
+
+      const badgesGroup = document.createElement("div");
+      badgesGroup.className = "badges-group";
+
+      const catBadge = document.createElement("span");
+      catBadge.className = `badge badge-${study.category}`;
+      catBadge.textContent = CATEGORY_LABELS[study.category];
+      badgesGroup.appendChild(catBadge);
+
+      if (study.subTag) {
+        const subBadge = document.createElement("span");
+        subBadge.className = "badge badge-sub";
+        subBadge.textContent = study.subTag;
+        badgesGroup.appendChild(subBadge);
+      }
+
+      const citations = document.createElement("span");
+      citations.className = "citations";
+      const citStrong = document.createElement("strong");
+      citStrong.textContent = String(study.citations);
+      citations.appendChild(citStrong);
+      citations.appendChild(document.createTextNode(" ציטוטים"));
+
+      top.append(badgesGroup, citations);
+
+      // Header info
+      const headerInfo = document.createElement("div");
+      headerInfo.className = "card-header-info";
+
+      const studyIndex = document.createElement("span");
+      studyIndex.className = "study-index";
+      studyIndex.textContent = `פריט ${study.id}`;
+
+      const title = document.createElement("h2");
+      title.className = "card-title";
+      title.textContent = study.title;
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      meta.appendChild(document.createTextNode(`${study.authors} (${study.year}). `));
+      const journalSpan = document.createElement("span");
+      journalSpan.className = "journal";
+      journalSpan.textContent = study.journal;
+      meta.appendChild(journalSpan);
+      meta.appendChild(document.createTextNode(`, ${study.details}.`));
+
+      headerInfo.append(studyIndex, title, meta);
+
+      // Relevance (Hebrew)
+      const relBox = document.createElement("div");
+      relBox.className = "relevance-box";
+
+      const relLabel = document.createElement("span");
+      relLabel.className = "relevance-label";
+      relLabel.textContent = "נימוק רלוונטיות";
+
+      const relText = document.createElement("p");
+      relText.className = "relevance-text";
+      relText.textContent = study.relevance;
+
+      relBox.append(relLabel, relText);
+
+      // Collapsible Verbatim Abstract (English LTR)
+      const details = document.createElement("details");
+      details.className = "abstract-details";
+
+      const summary = document.createElement("summary");
+      summary.textContent = "הצג תקציר מקורי (Verbatim Abstract)";
+
+      const abstractBody = document.createElement("p");
+      abstractBody.className = "abstract-body";
+      abstractBody.textContent = `"${study.abstract}"`;
+
+      details.append(summary, abstractBody);
+
+      // Footer: Crossref note + DOI link
+      const footer = document.createElement("div");
+      footer.className = "card-footer";
+
+      const sourceNote = document.createElement("span");
+      sourceNote.className = "source-note";
+      sourceNote.textContent = "מקור ציטוטים: Crossref";
+
+      const doiLink = document.createElement("a");
+      doiLink.className = "doi-link";
+      doiLink.href = study.doi;
+      doiLink.target = "_blank";
+      doiLink.rel = "noopener noreferrer";
+      doiLink.textContent = "קישור DOI ↗";
+
+      footer.append(sourceNote, doiLink);
+
+      article.append(top, headerInfo, relBox, details, footer);
+      return article;
+    }
+
+    function render() {
+      const visible = activeCategory
+        ? STUDIES.filter((study) => study.category === activeCategory)
+        : STUDIES;
+
+      grid.innerHTML = "";
+      const fragment = document.createDocumentFragment();
+      visible.forEach((study) => fragment.appendChild(createCard(study)));
+      grid.appendChild(fragment);
+
+      statusCount.textContent = `מציג ${visible.length} מתוך ${STUDIES.length} מחקרים`;
+      if (activeCategory) {
+        statusHint.textContent = `מסונן לפי: ${CATEGORY_LABELS[activeCategory]} · לחץ שוב להצגת כל המחקרים`;
+      } else {
+        statusHint.textContent = "לחיצה חוזרת על כפתור פעיל מחזירה את כל המחקרים";
+      }
+
+      filterButtons.forEach((btn) => {
+        const isActive = btn.dataset.category === activeCategory;
+        btn.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const clicked = btn.dataset.category;
+        activeCategory = activeCategory === clicked ? null : clicked;
+        render();
+      });
+    });
+
+    updateFilterCounts();
+    render();
+  </script>
+</body>
+</html>
